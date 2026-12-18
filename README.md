@@ -38,6 +38,12 @@ Fixtures: `stress` (UV 11, late heavy rain), `calm`, `mixed`. Writes `public/das
 
 Full scheduler setup (token permissions, Wrangler, secrets, testing): [`cloudflare-scheduler/README.md`](cloudflare-scheduler/README.md).
 
+## Raspberry Pi
+
+A Pi on the home network can render the same PNG: about once a minute, reusing each weather fetch for 15 minutes. The Kindle still downloads that file. The service starts again after a power cut, and a timer fast-forwards `main` from GitHub and restarts Oink when the tests pass.
+
+Setup: [`deploy/README-pi.md`](deploy/README-pi.md). Image URL: `http://<pi-lan-ip>:8790/dashboard.png`.
+
 ## Kindle
 
 1. Copy `kindle/extensions/oink/` to the Kindle as `extensions/oink/`.
@@ -46,7 +52,7 @@ Full scheduler setup (token permissions, Wrangler, secrets, testing): [`cloudfla
 
 Brand artwork lives in [`assets/`](assets/) (`logo.png`, splash source). Regenerate the on-device splash with `python src/generate_splash.py`.
 
-KUAL menu: Start / Refresh now / Stop. Logs: `extensions/oink/logs/oink.log`. Details: [`kindle/extensions/oink/README.md`](kindle/extensions/oink/README.md).
+KUAL menu: Start / Refresh now / Stop. **While Oink is showing, briefly press the physical power button to exit and restore Home.** The new exit listener needs validation on the physical Kindle; see the installation and check steps in [`kindle/extensions/oink/README.md`](kindle/extensions/oink/README.md). Logs: `extensions/oink/logs/oink.log`.
 
 Keep the Kindle on USB power for always-on use. Stop restores screensaver behaviour; uninstall by deleting `extensions/oink/`.
 

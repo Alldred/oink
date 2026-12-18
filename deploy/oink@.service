@@ -1,0 +1,24 @@
+[Unit]
+Description=Oink Kindle dashboard for %i
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=/home/%i/oink
+Environment=PYTHONUNBUFFERED=1
+Environment=OINK_HOST=0.0.0.0
+Environment=OINK_PORT=8790
+Environment=OINK_TIMEZONE=Europe/London
+Environment=OINK_GENERATE_SECONDS=60
+Environment=OINK_WEATHER_SECONDS=900
+ExecStart=/home/%i/oink/.venv/bin/python /home/%i/oink/src/pi_host.py
+Restart=always
+RestartSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

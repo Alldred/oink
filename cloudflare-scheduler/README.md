@@ -2,6 +2,8 @@
 
 Cloudflare Worker cron that triggers the existing **Build and publish dashboard** GitHub Actions workflow via `workflow_dispatch`. Cloudflare only schedules; image generation and GitHub Pages deployment stay in Actions.
 
+When the Kindle loads the PNG from the Raspberry Pi ([`deploy/README-pi.md`](../deploy/README-pi.md)), this Worker can sit unused. The Kindle follows the URL in its `config.sh`.
+
 All commands below run in a terminal (macOS **Terminal**, or **Terminal → New Terminal** in Cursor), from this folder unless noted.
 
 ## Why Cloudflare instead of GitHub schedule?

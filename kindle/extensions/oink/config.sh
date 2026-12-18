@@ -1,17 +1,20 @@
 #!/bin/sh
 # Oink configuration — edit DASHBOARD_URL before first use.
 #
-# For this repository the published image is:
+# GitHub Pages:
 #   https://Alldred.github.io/oink/dashboard.png
+#
+# Raspberry Pi on the home network (deploy/README-pi.md). Use the Pi's LAN
+# address; the Kindle often cannot resolve .local names.
+#   http://192.168.1.50:8790/dashboard.png
 #
 # If you forked the project, replace Alldred with your GitHub username.
 
-# Required: public URL of the generated dashboard PNG
+# Required: URL of the generated dashboard PNG.
 DASHBOARD_URL="https://Alldred.github.io/oink/dashboard.png"
 
-# How often to download from Pages (seconds). Poll faster than the ~30min
-# Actions publish so a missed/delayed GH run does not leave a long gap.
-# Default: 5 minutes.
+# How often to download the PNG (seconds). 300 suits GitHub Pages.
+# Use 60 when the Pi redraws every minute.
 REFRESH_SECONDS=300
 
 # How often to force a full e-ink refresh (reduces ghosting). Counted in
@@ -21,6 +24,11 @@ FULL_REFRESH_EVERY=12
 # Stop the Kindle framework while Oink runs so Home cannot cover the image.
 # Stop Oink starts it again. Set to 0 to try a lighter pillow/mesquite freeze.
 STOP_FRAMEWORK=1
+
+# Short-press the physical power button to stop Oink and restore Home.
+# The Wario power button is detected automatically. If discovery fails,
+# Oink leaves the Kindle interface running. Optional device-path override:
+# POWER_BUTTON_DEVICE="/dev/input/event0"
 
 # Re-paint the cached PNG this often (seconds) between downloads.
 REPAINT_SECONDS=60

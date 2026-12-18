@@ -68,7 +68,7 @@ load_config() {
     . "$CONFIG_FILE"
 
     if [ -z "$DASHBOARD_URL" ] || echo "$DASHBOARD_URL" | grep -q 'USERNAME'; then
-        log_console "ERROR: set DASHBOARD_URL in config.sh to your Pages PNG URL"
+        log_console "ERROR: set DASHBOARD_URL in config.sh to the dashboard PNG URL"
         return 1
     fi
 
@@ -158,17 +158,31 @@ should_self_stop() {
 }
 
 self_stop() {
-    # Graceful shutdown from inside the daemon (no kill needed).
+    # The daemon's EXIT trap owns restoration, including its child processes.
     _reason="${1:-requested}"
     log "Self-stop: $_reason"
-    rm -f "$OINK_DIR/STOP" 2>/dev/null || true
-    remove_pid
-    resume_kindle_ui || log "WARN: resume_kindle_ui reported failure"
-    eips -c 2>>"$LOG_FILE" || /usr/sbin/eips -c 2>>"$LOG_FILE" || true
-    sleep 1
-    return_to_kindle_home || true
-    log "Oink stopped ($_reason)"
     exit 0
+}
+
+find_power_button() {
+    # Wario (Kindle Basic 7th gen): discover the real button, never the
+    # touchscreen or a synthetic keyboard. Event numbers can change.
+    if [ -n "${POWER_BUTTON_DEVICE:-}" ]; then
+        [ -r "$POWER_BUTTON_DEVICE" ] || return 1
+        echo "$POWER_BUTTON_DEVICE"
+        return 0
+    fi
+    for _name_file in /sys/class/input/event*/device/name; do
+        [ -r "$_name_file" ] || continue
+        [ "$(cat "$_name_file")" = "max77696-onkey" ] || continue
+        _event_dir="${_name_file%/device/name}"
+        _button_device="/dev/input/${_event_dir##*/}"
+        if [ -r "$_button_device" ]; then
+            echo "$_button_device"
+            return 0
+        fi
+    done
+    return 1
 }
 
 framework_stop() {
@@ -303,13 +317,19 @@ download_dashboard() {
     _ok=1
     # Always bound network waits — a hung wget used to freeze the daemon for hours.
     if command -v wget >/dev/null 2>&1; then
-        if wget -q -T 60 -t 2 -O "$TMP_FILE" "$DASHBOARD_URL" 2>>"$LOG_FILE"; then
+        wget -q -T 60 -t 2 -O "$TMP_FILE" "$DASHBOARD_URL" 2>>"$LOG_FILE" &
+        _NETWORK_PID=$!
+        if wait "$_NETWORK_PID"; then
             _ok=0
         fi
+        _NETWORK_PID=""
     elif command -v curl >/dev/null 2>&1; then
-        if curl -fsSL --connect-timeout 20 --max-time 60 -o "$TMP_FILE" "$DASHBOARD_URL" 2>>"$LOG_FILE"; then
+        curl -fsSL --connect-timeout 20 --max-time 60 -o "$TMP_FILE" "$DASHBOARD_URL" 2>>"$LOG_FILE" &
+        _NETWORK_PID=$!
+        if wait "$_NETWORK_PID"; then
             _ok=0
         fi
+        _NETWORK_PID=""
     else
         log "ERROR: neither wget nor curl found on PATH"
         echo fail

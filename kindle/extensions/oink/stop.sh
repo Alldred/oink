@@ -30,6 +30,11 @@ if [ -f "$PID_FILE" ]; then
             log "Process still alive; sending KILL to pid $_pid"
             kill -9 "$_pid" 2>/dev/null || true
         fi
+        # A graceful daemon exit has already restored Home and cleared state.
+        if [ ! -f "$PID_FILE" ] && [ ! -f "$UI_STATE_FILE" ]; then
+            log "Stop completed by daemon"
+            exit 0
+        fi
     fi
 fi
 

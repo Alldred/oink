@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for Oink updates every five minutes for %i
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+Unit=oink-update@%i.service
+
+[Install]
+WantedBy=timers.target
